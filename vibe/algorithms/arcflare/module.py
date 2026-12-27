@@ -19,6 +19,8 @@ class ArcFlare(BaseANN):
         ef_construction: int = 200,
         alpha: float = 1.0,
         pca_dim: int = -1,
+        emeans_clusters: int = 0,
+        keep_pruned: bool = False,
     ):
         if metric not in ("euclidean", "cosine", "normalized", "ip"):
             raise NotImplementedError(f"ArcFlare does not support metric {metric}")
@@ -29,6 +31,8 @@ class ArcFlare(BaseANN):
             ef_construction = d.get("ef_construction", ef_construction)
             alpha = d.get("alpha", alpha)
             pca_dim = d.get("pca_dim", pca_dim)
+            emeans_clusters = d.get("emeans_clusters", emeans_clusters)
+            keep_pruned = d.get("keep_pruned", keep_pruned)
         elif isinstance(mode, (list, tuple)):
             args = mode
             mode = args[0]
@@ -36,6 +40,8 @@ class ArcFlare(BaseANN):
             ef_construction = args[2] if len(args) > 2 else ef_construction
             alpha = args[3] if len(args) > 3 else alpha
             pca_dim = args[4] if len(args) > 4 else pca_dim
+            emeans_clusters = args[5] if len(args) > 5 else emeans_clusters
+            keep_pruned = args[6] if len(args) > 6 else keep_pruned
         self.metric = metric
         self.dimension = int(dimension)
         self.count = int(count)
@@ -44,6 +50,8 @@ class ArcFlare(BaseANN):
         self.ef_construction = int(ef_construction)
         self.alpha = float(alpha)
         self.pca_dim_arg = int(pca_dim)
+        self.emeans_clusters = int(emeans_clusters)
+        self.keep_pruned = bool(keep_pruned)
 
         self.ef = max(100, self.count)
         self.rerank_n = self.ef
@@ -73,6 +81,8 @@ class ArcFlare(BaseANN):
             advanced=arcflare.AdvancedConfig(
                 alpha=self.alpha,
                 pca_dim=self.pca_dim_arg,
+                keep_pruned=self.keep_pruned,
+                emeans_clusters=self.emeans_clusters,
                 n_threads=1,
             ),
         )
@@ -113,7 +123,8 @@ class ArcFlare(BaseANN):
             rerank_n = int(args[1]) if len(args) > 1 else 0
             term_eps = float(args[2]) if len(args) > 2 else -1.0
         self.ef = int(ef)
-        self.rerank_n = int(rerank_n) if int(rerank_n) > 0 else self.ef
+        rr = int(rerank_n)
+        self.rerank_n = rr if rr != 0 else self.ef
         self.term_eps = float(term_eps)
         self._prep_k = self.count
         self._apply_query_params(self.count)
@@ -160,9 +171,11 @@ class ArcFlare(BaseANN):
         return self.get_batch_results()
 
     def __str__(self) -> str:
+        em = f", em={self.emeans_clusters}" if self.emeans_clusters > 0 else ""
+        kp = ", kp=1" if self.keep_pruned else ""
         return (
             f"ArcFlare(mode={self.mode}, M={self.hnsw_m}, efc={self.ef_construction}, "
-            f"alpha={self.alpha}, pca={self.pca_dim_arg}, "
+            f"alpha={self.alpha}, pca={self.pca_dim_arg}{em}{kp}, "
             f"ef={self.ef}, rr={self.rerank_n}, term_eps={self.term_eps})"
         )
 
