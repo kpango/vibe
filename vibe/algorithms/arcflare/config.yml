@@ -15,7 +15,11 @@ float:
           - {mode: sq4u, hnsw_m: 24, ef_construction: 200, alpha: 1.0, pca_dim: 128}
           - {mode: sq4u, hnsw_m: 32, ef_construction: 200, alpha: 1.0, pca_dim: 128}
         query_args: &sq4u-queries
-        - - {ef: 24, rerank_n: 24, term_eps: -1.0}
+        - - {ef: 20, rerank_n: -1, term_eps: -1.0}
+          - {ef: 24, rerank_n: -1, term_eps: -1.0}
+          - {ef: 24, rerank_n: 24, term_eps: -1.0}
+          - {ef: 28, rerank_n: -1, term_eps: -1.0}
+          - {ef: 30, rerank_n: -1, term_eps: -1.0}
           - {ef: 32, rerank_n: -1, term_eps: -1.0}
           - {ef: 36, rerank_n: -1, term_eps: -1.0}
           - {ef: 40, rerank_n: 40, term_eps: -1.0}
@@ -47,6 +51,11 @@ float:
           - {ef: 900, rerank_n: 540, term_eps: -1.0}
           - {ef: 1300, rerank_n: 780, term_eps: -1.0}
           - {ef: 1500, rerank_n: 1500, term_eps: -1.0}
+      sq4u-ref1:
+        arg_groups:
+        - - {mode: sq4u, hnsw_m: 24, ef_construction: 300, alpha: 1.08, pca_dim: 0, emeans_clusters: 256, shuffle_order: true, refine_passes: 1, refine_alpha: 1.15}
+          - {mode: sq4u, hnsw_m: 32, ef_construction: 300, alpha: 1.0, pca_dim: 0, emeans_clusters: 256, shuffle_order: true, refine_passes: 1, refine_alpha: 1.15}
+        query_args: *sq4u-queries
       sq4u-em256:
         arg_groups:
         - - {mode: sq4u, hnsw_m: 24, ef_construction: 300, alpha: 1.0, pca_dim: 0, emeans_clusters: 256}
@@ -109,6 +118,11 @@ float:
           - {ef: 64, rerank_n: 64, term_eps: -1.0}
           - {ef: 120, rerank_n: 64, term_eps: 0.15}
           - {ef: 200, rerank_n: 96, term_eps: 0.15}
+      sq4u-ref1:
+        arg_groups:
+        - - {mode: sq4u, hnsw_m: 24, ef_construction: 300, alpha: 1.08, pca_dim: 0, emeans_clusters: 256, shuffle_order: true, refine_passes: 1, refine_alpha: 1.15}
+          - {mode: sq4u, hnsw_m: 32, ef_construction: 300, alpha: 1.0, pca_dim: 0, emeans_clusters: 256, shuffle_order: true, refine_passes: 1, refine_alpha: 1.15}
+        query_args: *sq4u-queries
       sq4u-em256:
         arg_groups:
         - - {mode: sq4u, hnsw_m: 20, ef_construction: 300, alpha: 1.08, pca_dim: 0, emeans_clusters: 256}
@@ -139,6 +153,11 @@ float:
     name: arcflare
     tags: [graph, quantization]
     run_groups:
+      sq4u-ref1:
+        arg_groups:
+        - - {mode: sq4u, hnsw_m: 32, ef_construction: 300, alpha: 1.0, pca_dim: 0, emeans_clusters: 256, shuffle_order: true, refine_passes: 1, refine_alpha: 1.15}
+          - {mode: sq4u, hnsw_m: 32, ef_construction: 300, alpha: 1.0, pca_dim: 256, emeans_clusters: 256, shuffle_order: true, refine_passes: 1, refine_alpha: 1.15}
+        query_args: *sq4u-queries
       sq4u-em256:
         arg_groups:
         - - {mode: sq4u, hnsw_m: 24, ef_construction: 300, alpha: 1.0, pca_dim: 0, emeans_clusters: 256}
@@ -167,6 +186,7 @@ float:
       perdim-sq8-em256:
         arg_groups:
         - - {mode: perdim_sq8, hnsw_m: 32, ef_construction: 300, alpha: 1.2, pca_dim: 0, emeans_clusters: 256, keep_pruned: true}
+          - {mode: perdim_sq8, hnsw_m: 48, ef_construction: 400, alpha: 1.2, pca_dim: 0, keep_pruned: true, quantized_build: true}
         query_args: *perdim-queries
       perdim-sq8:
         arg_groups:

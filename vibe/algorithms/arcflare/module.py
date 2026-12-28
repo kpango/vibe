@@ -21,6 +21,10 @@ class ArcFlare(BaseANN):
         pca_dim: int = -1,
         emeans_clusters: int = 0,
         keep_pruned: bool = False,
+        quantized_build: bool = False,
+        shuffle_order: bool = False,
+        refine_passes: int = 0,
+        refine_alpha: float = 1.15,
     ):
         if metric not in ("euclidean", "cosine", "normalized", "ip"):
             raise NotImplementedError(f"ArcFlare does not support metric {metric}")
@@ -33,6 +37,10 @@ class ArcFlare(BaseANN):
             pca_dim = d.get("pca_dim", pca_dim)
             emeans_clusters = d.get("emeans_clusters", emeans_clusters)
             keep_pruned = d.get("keep_pruned", keep_pruned)
+            quantized_build = d.get("quantized_build", quantized_build)
+            shuffle_order = d.get("shuffle_order", shuffle_order)
+            refine_passes = d.get("refine_passes", refine_passes)
+            refine_alpha = d.get("refine_alpha", refine_alpha)
         elif isinstance(mode, (list, tuple)):
             args = mode
             mode = args[0]
@@ -42,6 +50,10 @@ class ArcFlare(BaseANN):
             pca_dim = args[4] if len(args) > 4 else pca_dim
             emeans_clusters = args[5] if len(args) > 5 else emeans_clusters
             keep_pruned = args[6] if len(args) > 6 else keep_pruned
+            quantized_build = args[7] if len(args) > 7 else quantized_build
+            shuffle_order = args[8] if len(args) > 8 else shuffle_order
+            refine_passes = args[9] if len(args) > 9 else refine_passes
+            refine_alpha = args[10] if len(args) > 10 else refine_alpha
         self.metric = metric
         self.dimension = int(dimension)
         self.count = int(count)
@@ -52,10 +64,15 @@ class ArcFlare(BaseANN):
         self.pca_dim_arg = int(pca_dim)
         self.emeans_clusters = int(emeans_clusters)
         self.keep_pruned = bool(keep_pruned)
+        self.quantized_build = bool(quantized_build)
+        self.shuffle_order = bool(shuffle_order)
+        self.refine_passes = int(refine_passes)
+        self.refine_alpha = float(refine_alpha)
 
         self.ef = max(100, self.count)
         self.rerank_n = self.ef
         self.term_eps = -1.0
+        self.adaptive_stop = 0.0
         self.index = None
         self._prepare_cpp = None
         self.run_prepared_query = None
@@ -83,6 +100,10 @@ class ArcFlare(BaseANN):
                 pca_dim=self.pca_dim_arg,
                 keep_pruned=self.keep_pruned,
                 emeans_clusters=self.emeans_clusters,
+                quantized_build=self.quantized_build,
+                shuffle_order=self.shuffle_order,
+                refine_passes=self.refine_passes,
+                refine_alpha=self.refine_alpha,
                 n_threads=1,
             ),
         )
@@ -112,20 +133,25 @@ class ArcFlare(BaseANN):
             advanced=arcflare.AdvancedSearchConfig(
                 rerank_n=self.rerank_n,
                 term_eps=self.term_eps,
+                adaptive_stop=self.adaptive_stop,
             ),
         )
         self.index.set_search_config(sc)
 
-    def set_query_arguments(self, ef, rerank_n: int = 0, term_eps: float = -1.0) -> None:
+    def set_query_arguments(
+        self, ef, rerank_n: int = 0, term_eps: float = -1.0, adaptive_stop: float = 0.0
+    ) -> None:
         if isinstance(ef, (list, tuple)):
             args = ef
             ef = int(args[0])
             rerank_n = int(args[1]) if len(args) > 1 else 0
             term_eps = float(args[2]) if len(args) > 2 else -1.0
+            adaptive_stop = float(args[3]) if len(args) > 3 else 0.0
         self.ef = int(ef)
         rr = int(rerank_n)
         self.rerank_n = rr if rr != 0 else self.ef
         self.term_eps = float(term_eps)
+        self.adaptive_stop = float(adaptive_stop)
         self._prep_k = self.count
         self._apply_query_params(self.count)
 
@@ -173,10 +199,14 @@ class ArcFlare(BaseANN):
     def __str__(self) -> str:
         em = f", em={self.emeans_clusters}" if self.emeans_clusters > 0 else ""
         kp = ", kp=1" if self.keep_pruned else ""
+        qb = ", qb=1" if self.quantized_build else ""
+        sh = ", shuf=1" if self.shuffle_order else ""
+        rp = f", ref={self.refine_passes}" if self.refine_passes > 0 else ""
+        ast = f", astop={self.adaptive_stop}" if self.adaptive_stop > 0.0 else ""
         return (
             f"ArcFlare(mode={self.mode}, M={self.hnsw_m}, efc={self.ef_construction}, "
-            f"alpha={self.alpha}, pca={self.pca_dim_arg}{em}{kp}, "
-            f"ef={self.ef}, rr={self.rerank_n}, term_eps={self.term_eps})"
+            f"alpha={self.alpha}, pca={self.pca_dim_arg}{em}{kp}{qb}{sh}{rp}, "
+            f"ef={self.ef}, rr={self.rerank_n}, term_eps={self.term_eps}{ast})"
         )
 
 
