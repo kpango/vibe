@@ -141,7 +141,13 @@ class ArcFlare(BaseANN):
     def set_query_arguments(
         self, ef, rerank_n: int = 0, term_eps: float = -1.0, adaptive_stop: float = 0.0
     ) -> None:
-        if isinstance(ef, (list, tuple)):
+        if isinstance(ef, dict):
+            d = ef
+            ef = int(d.get("ef", 64))
+            rerank_n = int(d.get("rerank_n", rerank_n))
+            term_eps = float(d.get("term_eps", term_eps))
+            adaptive_stop = float(d.get("adaptive_stop", adaptive_stop))
+        elif isinstance(ef, (list, tuple)):
             args = ef
             ef = int(args[0])
             rerank_n = int(args[1]) if len(args) > 1 else 0
@@ -283,7 +289,11 @@ class ArcFlareBinary(BaseANN):
         )
 
     def set_query_arguments(self, ef, term_eps: float = -1.0) -> None:
-        if isinstance(ef, (list, tuple)):
+        if isinstance(ef, dict):
+            d = ef
+            ef = int(d.get("ef", 100))
+            term_eps = float(d.get("term_eps", term_eps))
+        elif isinstance(ef, (list, tuple)):
             args = ef
             ef = int(args[0])
             term_eps = float(args[1]) if len(args) > 1 else -1.0
