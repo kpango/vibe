@@ -25,6 +25,11 @@ class ArcFlare(BaseANN):
         shuffle_order: bool = False,
         refine_passes: int = 0,
         refine_alpha: float = 1.15,
+        sq4u_layout: str = "uniform4b",
+        coloc_ram_cap_bytes: int = 0,
+        rabitq_fs_bits: int = 0,
+        rabitq_fs_dim: int = 0,
+        fp32_rerank: bool = False,
     ):
         if metric not in ("euclidean", "cosine", "normalized", "ip"):
             raise NotImplementedError(f"ArcFlare does not support metric {metric}")
@@ -41,6 +46,11 @@ class ArcFlare(BaseANN):
             shuffle_order = d.get("shuffle_order", shuffle_order)
             refine_passes = d.get("refine_passes", refine_passes)
             refine_alpha = d.get("refine_alpha", refine_alpha)
+            sq4u_layout = d.get("sq4u_layout", sq4u_layout)
+            coloc_ram_cap_bytes = d.get("coloc_ram_cap_bytes", coloc_ram_cap_bytes)
+            rabitq_fs_bits = d.get("rabitq_fs_bits", rabitq_fs_bits)
+            rabitq_fs_dim = d.get("rabitq_fs_dim", rabitq_fs_dim)
+            fp32_rerank = d.get("fp32_rerank", fp32_rerank)
         elif isinstance(mode, (list, tuple)):
             args = mode
             mode = args[0]
@@ -54,6 +64,11 @@ class ArcFlare(BaseANN):
             shuffle_order = args[8] if len(args) > 8 else shuffle_order
             refine_passes = args[9] if len(args) > 9 else refine_passes
             refine_alpha = args[10] if len(args) > 10 else refine_alpha
+            sq4u_layout = args[11] if len(args) > 11 else sq4u_layout
+            coloc_ram_cap_bytes = args[12] if len(args) > 12 else coloc_ram_cap_bytes
+            rabitq_fs_bits = args[13] if len(args) > 13 else rabitq_fs_bits
+            rabitq_fs_dim = args[14] if len(args) > 14 else rabitq_fs_dim
+            fp32_rerank = args[15] if len(args) > 15 else fp32_rerank
         self.metric = metric
         self.dimension = int(dimension)
         self.count = int(count)
@@ -68,6 +83,11 @@ class ArcFlare(BaseANN):
         self.shuffle_order = bool(shuffle_order)
         self.refine_passes = int(refine_passes)
         self.refine_alpha = float(refine_alpha)
+        self.sq4u_layout = str(sq4u_layout)
+        self.coloc_ram_cap_bytes = int(coloc_ram_cap_bytes)
+        self.rabitq_fs_bits = int(rabitq_fs_bits)
+        self.rabitq_fs_dim = int(rabitq_fs_dim)
+        self.fp32_rerank = bool(fp32_rerank)
 
         self.ef = max(100, self.count)
         self.rerank_n = self.ef
@@ -104,6 +124,11 @@ class ArcFlare(BaseANN):
                 shuffle_order=self.shuffle_order,
                 refine_passes=self.refine_passes,
                 refine_alpha=self.refine_alpha,
+                sq4u_layout=self.sq4u_layout,
+                coloc_ram_cap_bytes=self.coloc_ram_cap_bytes,
+                rabitq_fs_bits=self.rabitq_fs_bits,
+                rabitq_fs_dim=self.rabitq_fs_dim,
+                fp32_rerank=self.fp32_rerank,
                 n_threads=1,
             ),
         )
@@ -208,10 +233,15 @@ class ArcFlare(BaseANN):
         qb = ", qb=1" if self.quantized_build else ""
         sh = ", shuf=1" if self.shuffle_order else ""
         rp = f", ref={self.refine_passes}" if self.refine_passes > 0 else ""
+        lay = f", lay={self.sq4u_layout}" if self.sq4u_layout != "uniform4b" else ""
+        coloc = f", coloc={self.coloc_ram_cap_bytes}" if self.coloc_ram_cap_bytes > 0 else ""
+        fsb = f", fsb={self.rabitq_fs_bits}" if self.rabitq_fs_bits > 0 else ""
+        fsd = f", fsd={self.rabitq_fs_dim}" if self.rabitq_fs_dim > 0 else ""
+        fp32 = ", fp32=1" if self.fp32_rerank else ""
         ast = f", astop={self.adaptive_stop}" if self.adaptive_stop > 0.0 else ""
         return (
             f"ArcFlare(mode={self.mode}, M={self.hnsw_m}, efc={self.ef_construction}, "
-            f"alpha={self.alpha}, pca={self.pca_dim_arg}{em}{kp}{qb}{sh}{rp}, "
+            f"alpha={self.alpha}, pca={self.pca_dim_arg}{em}{kp}{qb}{sh}{rp}{lay}{coloc}{fsb}{fsd}{fp32}, "
             f"ef={self.ef}, rr={self.rerank_n}, term_eps={self.term_eps}{ast})"
         )
 

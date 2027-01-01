@@ -12,10 +12,10 @@ float:
       sq4u-pca128:
         arg_groups:
         - - {mode: sq4u, hnsw_m: 16, ef_construction: 200, alpha: 1.0, pca_dim: 128}
-          - {mode: sq4u, hnsw_m: 24, ef_construction: 200, alpha: 1.0, pca_dim: 128}
-          - {mode: sq4u, hnsw_m: 32, ef_construction: 200, alpha: 1.0, pca_dim: 128}
         query_args: &sq4u-queries
-        - - {ef: 20, rerank_n: -1, term_eps: -1.0}
+        - - {ef: 12, rerank_n: -1, term_eps: -1.0}
+          - {ef: 16, rerank_n: -1, term_eps: -1.0}
+          - {ef: 20, rerank_n: -1, term_eps: -1.0}
           - {ef: 24, rerank_n: -1, term_eps: -1.0}
           - {ef: 24, rerank_n: 24, term_eps: -1.0}
           - {ef: 28, rerank_n: -1, term_eps: -1.0}
@@ -45,17 +45,37 @@ float:
           - {ef: 200, rerank_n: 96, term_eps: 0.15}
           - {ef: 240, rerank_n: 144, term_eps: -1.0}
           - {ef: 240, rerank_n: 240, term_eps: -1.0}
+          - {ef: 256, rerank_n: 256, term_eps: -1.0}
           - {ef: 320, rerank_n: 192, term_eps: 0.05}
           - {ef: 320, rerank_n: 192, term_eps: -1.0}
           - {ef: 320, rerank_n: 320, term_eps: -1.0}
+          - {ef: 384, rerank_n: 256, term_eps: -1.0}
           - {ef: 420, rerank_n: 192, term_eps: 0.05}
           - {ef: 440, rerank_n: 264, term_eps: -1.0}
           - {ef: 440, rerank_n: 440, term_eps: -1.0}
+          - {ef: 512, rerank_n: 384, term_eps: -1.0}
           - {ef: 620, rerank_n: 372, term_eps: -1.0}
+          - {ef: 768, rerank_n: 384, term_eps: -1.0}
           - {ef: 900, rerank_n: 192, term_eps: 0.15}
           - {ef: 900, rerank_n: 540, term_eps: -1.0}
+          - {ef: 1024, rerank_n: 512, term_eps: -1.0}
           - {ef: 1300, rerank_n: 780, term_eps: -1.0}
           - {ef: 1500, rerank_n: 1500, term_eps: -1.0}
+          - {ef: 1536, rerank_n: 640, term_eps: -1.0}
+      sq4u-compact2b-coloc:
+        arg_groups:
+        - - {mode: sq4u, hnsw_m: 16, ef_construction: 300, alpha: 1.08, pca_dim: 0, emeans_clusters: 256, sq4u_layout: compact2b, coloc_ram_cap_bytes: 17179869184}
+          - {mode: sq4u, hnsw_m: 24, ef_construction: 300, alpha: 1.08, pca_dim: 0, emeans_clusters: 256, sq4u_layout: compact2b, coloc_ram_cap_bytes: 17179869184}
+        query_args:
+        - - {ef: 12, rerank_n: -1, term_eps: -1.0}
+          - {ef: 14, rerank_n: -1, term_eps: -1.0}
+          - {ef: 16, rerank_n: -1, term_eps: -1.0}
+          - {ef: 18, rerank_n: -1, term_eps: -1.0}
+          - {ef: 20, rerank_n: -1, term_eps: -1.0}
+          - {ef: 22, rerank_n: -1, term_eps: -1.0}
+          - {ef: 24, rerank_n: -1, term_eps: -1.0}
+          - {ef: 28, rerank_n: -1, term_eps: -1.0}
+          - {ef: 32, rerank_n: -1, term_eps: -1.0}
       sq4u-ref1:
         arg_groups:
         - - {mode: sq4u, hnsw_m: 24, ef_construction: 300, alpha: 1.08, pca_dim: 0, emeans_clusters: 256, shuffle_order: true, refine_passes: 1, refine_alpha: 1.15}
@@ -63,8 +83,10 @@ float:
         query_args: *sq4u-queries
       sq4u-em256:
         arg_groups:
-        - - {mode: sq4u, hnsw_m: 24, ef_construction: 300, alpha: 1.0, pca_dim: 0, emeans_clusters: 256}
+        - - {mode: sq4u, hnsw_m: 16, ef_construction: 300, alpha: 1.0, pca_dim: 0, emeans_clusters: 256}
+          - {mode: sq4u, hnsw_m: 24, ef_construction: 300, alpha: 1.0, pca_dim: 0, emeans_clusters: 256}
           - {mode: sq4u, hnsw_m: 24, ef_construction: 300, alpha: 1.08, pca_dim: 0, emeans_clusters: 256}
+          - {mode: sq4u, hnsw_m: 24, ef_construction: 300, alpha: 1.0, pca_dim: 256, emeans_clusters: 256}
           - {mode: sq4u, hnsw_m: 32, ef_construction: 300, alpha: 1.0, pca_dim: 0, emeans_clusters: 256}
           - {mode: sq4u, hnsw_m: 32, ef_construction: 300, alpha: 1.0, pca_dim: 256, emeans_clusters: 256}
         query_args: *sq4u-queries
@@ -99,8 +121,7 @@ float:
           - {ef: 2400, rerank_n: 128, term_eps: -1.0}
       perdim-sq8:
         arg_groups:
-        - - {mode: perdim_sq8, hnsw_m: 24, ef_construction: 200, alpha: 1.1, pca_dim: 0}
-          - {mode: perdim_sq8, hnsw_m: 32, ef_construction: 200, alpha: 1.1, pca_dim: 0}
+        - - {mode: perdim_sq8, hnsw_m: 32, ef_construction: 200, alpha: 1.1, pca_dim: 0}
         query_args: *perdim-queries
   cosine:
   - base_args: ['@metric', '@dimension', '@count']
@@ -112,19 +133,39 @@ float:
     name: arcflare
     tags: [graph, quantization]
     run_groups:
-      sq4u-pca128:
+      sq4u-compact2b-coloc:
         arg_groups:
-        - - {mode: sq4u, hnsw_m: 24, ef_construction: 200, alpha: 1.0, pca_dim: 128}
-          - {mode: sq4u, hnsw_m: 32, ef_construction: 200, alpha: 1.0, pca_dim: 128}
+        - - {mode: sq4u, hnsw_m: 16, ef_construction: 300, alpha: 1.08, pca_dim: 0, emeans_clusters: 256, sq4u_layout: compact2b, coloc_ram_cap_bytes: 17179869184}
+          - {mode: sq4u, hnsw_m: 24, ef_construction: 300, alpha: 1.08, pca_dim: 0, emeans_clusters: 256, sq4u_layout: compact2b, coloc_ram_cap_bytes: 17179869184}
+          - {mode: sq4u, hnsw_m: 32, ef_construction: 300, alpha: 1.08, pca_dim: 0, emeans_clusters: 256, sq4u_layout: compact2b, coloc_ram_cap_bytes: 17179869184}
         query_args:
-        - - {ef: 24, rerank_n: 24, term_eps: -1.0}
-          - {ef: 36, rerank_n: -1, term_eps: -1.0}
-          - {ef: 40, rerank_n: 40, term_eps: -1.0}
-          - {ef: 48, rerank_n: -1, term_eps: -1.0}
-          - {ef: 64, rerank_n: 64, term_eps: 0.15}
-          - {ef: 64, rerank_n: 64, term_eps: -1.0}
-          - {ef: 120, rerank_n: 64, term_eps: 0.15}
-          - {ef: 200, rerank_n: 96, term_eps: 0.15}
+        - - {ef: 12, rerank_n: -1, term_eps: -1.0}
+          - {ef: 16, rerank_n: -1, term_eps: -1.0}
+          - {ef: 20, rerank_n: -1, term_eps: -1.0}
+          - {ef: 24, rerank_n: -1, term_eps: -1.0}
+          - {ef: 32, rerank_n: -1, term_eps: -1.0}
+          - {ef: 96, rerank_n: 256, term_eps: -1.0}
+          - {ef: 128, rerank_n: 224, term_eps: -1.0}
+          - {ef: 144, rerank_n: 224, term_eps: -1.0}
+          - {ef: 160, rerank_n: 256, term_eps: -1.0}
+          - {ef: 192, rerank_n: 288, term_eps: -1.0}
+          - {ef: 224, rerank_n: 288, term_eps: -1.0}
+          - {ef: 384, rerank_n: 384, term_eps: -1.0}
+      sq4u-mixed42b:
+        arg_groups:
+        - - {mode: sq4u, hnsw_m: 64, ef_construction: 400, alpha: 1.0, pca_dim: 0, emeans_clusters: 256, sq4u_layout: mixed42b}
+        query_args:
+        - - {ef: 280, rerank_n: 160, term_eps: 0.05}
+          - {ef: 360, rerank_n: 160, term_eps: 0.05}
+          - {ef: 440, rerank_n: 192, term_eps: 0.08}
+          - {ef: 560, rerank_n: 192, term_eps: 0.10}
+      rabitqfs:
+        arg_groups:
+        - - {mode: rabitqfs, hnsw_m: 24, ef_construction: 300, alpha: 1.0, pca_dim: -1, emeans_clusters: 256, rabitq_fs_bits: 2, rabitq_fs_dim: 256}
+        query_args:
+        - - {ef: 8, rerank_n: -1, term_eps: -1.0}
+          - {ef: 12, rerank_n: -1, term_eps: -1.0}
+          - {ef: 16, rerank_n: -1, term_eps: -1.0}
       sq4u-ref1:
         arg_groups:
         - - {mode: sq4u, hnsw_m: 24, ef_construction: 300, alpha: 1.08, pca_dim: 0, emeans_clusters: 256, shuffle_order: true, refine_passes: 1, refine_alpha: 1.15}
@@ -132,16 +173,13 @@ float:
         query_args: *sq4u-queries
       sq4u-em256:
         arg_groups:
-        - - {mode: sq4u, hnsw_m: 20, ef_construction: 300, alpha: 1.08, pca_dim: 0, emeans_clusters: 256}
-          - {mode: sq4u, hnsw_m: 24, ef_construction: 300, alpha: 1.08, pca_dim: 0, emeans_clusters: 256}
+        - - {mode: sq4u, hnsw_m: 24, ef_construction: 300, alpha: 1.08, pca_dim: 0, emeans_clusters: 256}
           - {mode: sq4u, hnsw_m: 24, ef_construction: 300, alpha: 1.0, pca_dim: 0, emeans_clusters: 256}
         query_args: *sq4u-queries
       sq4u:
         arg_groups:
-        - - {mode: sq4u, hnsw_m: 16, ef_construction: 200, alpha: 1.0, pca_dim: -1}
-          - {mode: sq4u, hnsw_m: 24, ef_construction: 200, alpha: 1.0, pca_dim: -1}
+        - - {mode: sq4u, hnsw_m: 24, ef_construction: 200, alpha: 1.0, pca_dim: -1}
           - {mode: sq4u, hnsw_m: 32, ef_construction: 200, alpha: 1.0, pca_dim: -1}
-          - {mode: sq4u, hnsw_m: 32, ef_construction: 200, alpha: 1.1, pca_dim: -1}
           - {mode: sq4u, hnsw_m: 48, ef_construction: 400, alpha: 1.0, pca_dim: -1}
           - {mode: sq4u, hnsw_m: 64, ef_construction: 400, alpha: 1.0, pca_dim: 0}
         query_args: *sq4u-queries
@@ -152,8 +190,7 @@ float:
         query_args: *perdim-queries
       perdim-sq8:
         arg_groups:
-        - - {mode: perdim_sq8, hnsw_m: 24, ef_construction: 200, alpha: 1.1, pca_dim: 0}
-          - {mode: perdim_sq8, hnsw_m: 32, ef_construction: 200, alpha: 1.1, pca_dim: 0}
+        - - {mode: perdim_sq8, hnsw_m: 32, ef_construction: 200, alpha: 1.1, pca_dim: 0}
           - {mode: perdim_sq8, hnsw_m: 48, ef_construction: 300, alpha: 1.0, pca_dim: 0}
         query_args: *perdim-queries
   euclidean:
@@ -166,6 +203,15 @@ float:
     name: arcflare
     tags: [graph, quantization]
     run_groups:
+      sq4u-compact2b-coloc:
+        arg_groups:
+        - - {mode: sq4u, hnsw_m: 16, ef_construction: 300, alpha: 1.08, pca_dim: 0, emeans_clusters: 256, sq4u_layout: compact2b, coloc_ram_cap_bytes: 17179869184}
+        query_args:
+        - - {ef: 12, rerank_n: -1, term_eps: -1.0}
+          - {ef: 16, rerank_n: -1, term_eps: -1.0}
+          - {ef: 20, rerank_n: -1, term_eps: -1.0}
+          - {ef: 24, rerank_n: -1, term_eps: -1.0}
+          - {ef: 32, rerank_n: -1, term_eps: -1.0}
       sq4u-ref1:
         arg_groups:
         - - {mode: sq4u, hnsw_m: 32, ef_construction: 300, alpha: 1.0, pca_dim: 0, emeans_clusters: 256, shuffle_order: true, refine_passes: 1, refine_alpha: 1.15}
@@ -174,6 +220,7 @@ float:
       sq4u-em256:
         arg_groups:
         - - {mode: sq4u, hnsw_m: 24, ef_construction: 300, alpha: 1.0, pca_dim: 0, emeans_clusters: 256}
+          - {mode: sq4u, hnsw_m: 24, ef_construction: 300, alpha: 1.0, pca_dim: 256, emeans_clusters: 256}
           - {mode: sq4u, hnsw_m: 32, ef_construction: 300, alpha: 1.0, pca_dim: 0, emeans_clusters: 256}
         query_args: *sq4u-queries
       sq4u:
@@ -196,6 +243,34 @@ float:
     name: arcflare
     tags: [graph, quantization]
     run_groups:
+      perdim-sq8-coloc:
+        arg_groups:
+        - - {mode: perdim_sq8, hnsw_m: 24, ef_construction: 300, alpha: 1.0, pca_dim: -1, emeans_clusters: 32, coloc_ram_cap_bytes: 17179869184}
+          - {mode: perdim_sq8, hnsw_m: 32, ef_construction: 300, alpha: 1.0, pca_dim: -1, emeans_clusters: 32, coloc_ram_cap_bytes: 17179869184}
+        query_args:
+        - - {ef: 8, rerank_n: -1, term_eps: -1.0}
+          - {ef: 9, rerank_n: -1, term_eps: -1.0}
+          - {ef: 10, rerank_n: -1, term_eps: -1.0}
+          - {ef: 11, rerank_n: -1, term_eps: -1.0}
+          - {ef: 12, rerank_n: -1, term_eps: -1.0}
+          - {ef: 13, rerank_n: -1, term_eps: -1.0}
+          - {ef: 14, rerank_n: -1, term_eps: -1.0}
+          - {ef: 15, rerank_n: -1, term_eps: -1.0}
+          - {ef: 16, rerank_n: -1, term_eps: -1.0}
+          - {ef: 18, rerank_n: -1, term_eps: -1.0}
+          - {ef: 20, rerank_n: -1, term_eps: -1.0}
+          - {ef: 24, rerank_n: -1, term_eps: -1.0}
+          - {ef: 32, rerank_n: -1, term_eps: -1.0}
+          - {ef: 48, rerank_n: -1, term_eps: -1.0}
+      perdim-sq8-fp32:
+        arg_groups:
+        - - {mode: perdim_sq8, hnsw_m: 32, ef_construction: 300, alpha: 1.0, pca_dim: -1, emeans_clusters: 256, fp32_rerank: true}
+        query_args:
+        - - {ef: 240, rerank_n: 128, term_eps: -1.0}
+          - {ef: 256, rerank_n: 128, term_eps: -1.0}
+          - {ef: 512, rerank_n: 512, term_eps: -1.0}
+          - {ef: 1024, rerank_n: 512, term_eps: -1.0}
+          - {ef: 2048, rerank_n: 1024, term_eps: -1.0}
       perdim-sq8-em256:
         arg_groups:
         - - {mode: perdim_sq8, hnsw_m: 32, ef_construction: 300, alpha: 1.05, pca_dim: 0, emeans_clusters: 256}
@@ -203,14 +278,19 @@ float:
           - {mode: perdim_sq8, hnsw_m: 48, ef_construction: 300, alpha: 1.1, pca_dim: 0, emeans_clusters: 256}
           - {mode: perdim_sq8, hnsw_m: 48, ef_construction: 400, alpha: 1.2, pca_dim: 0, keep_pruned: true, quantized_build: true}
         query_args: &perdim-ip-queries
-        - - {ef: 64, rerank_n: 128, term_eps: -1.0}
+        - - {ef: 32, rerank_n: -1, term_eps: -1.0}
+          - {ef: 64, rerank_n: -1, term_eps: -1.0}
+          - {ef: 64, rerank_n: 128, term_eps: -1.0}
           - {ef: 96, rerank_n: 128, term_eps: 0.02}
           - {ef: 100, rerank_n: 128, term_eps: -1.0}
+          - {ef: 128, rerank_n: -1, term_eps: -1.0}
           - {ef: 150, rerank_n: 128, term_eps: -1.0}
           - {ef: 190, rerank_n: 128, term_eps: -1.0}
           - {ef: 240, rerank_n: 128, term_eps: -1.0}
+          - {ef: 256, rerank_n: -1, term_eps: -1.0}
           - {ef: 320, rerank_n: 256, term_eps: 0.02}
           - {ef: 320, rerank_n: 128, term_eps: -1.0}
+          - {ef: 400, rerank_n: -1, term_eps: -1.0}
           - {ef: 440, rerank_n: 128, term_eps: -1.0}
           - {ef: 480, rerank_n: 256, term_eps: 0.02}
           - {ef: 620, rerank_n: 128, term_eps: -1.0}
@@ -224,8 +304,11 @@ float:
           - {ef: 2048, rerank_n: 1024, term_eps: 0.02}
           - {ef: 2400, rerank_n: 128, term_eps: 0.02}
           - {ef: 2400, rerank_n: 128, term_eps: -1.0}
+          - {ef: 3072, rerank_n: 768, term_eps: -1.0}
           - {ef: 3200, rerank_n: 128, term_eps: 0.02}
           - {ef: 3200, rerank_n: 128, term_eps: -1.0}
+          - {ef: 4096, rerank_n: 1024, term_eps: -1.0}
+          - {ef: 5120, rerank_n: 1024, term_eps: -1.0}
       perdim-sq8:
         arg_groups:
         - - {mode: perdim_sq8, hnsw_m: 24, ef_construction: 200, alpha: 1.1, pca_dim: 0}
@@ -263,7 +346,9 @@ uint8:
     run_groups:
       sq4u-em256:
         arg_groups:
-        - - {mode: sq4u, hnsw_m: 24, ef_construction: 300, alpha: 1.0, pca_dim: 0, emeans_clusters: 256}
+        - - {mode: sq4u, hnsw_m: 16, ef_construction: 300, alpha: 1.0, pca_dim: 0, emeans_clusters: 256}
+          - {mode: sq4u, hnsw_m: 24, ef_construction: 300, alpha: 1.0, pca_dim: 128, emeans_clusters: 256}
+          - {mode: sq4u, hnsw_m: 24, ef_construction: 300, alpha: 1.0, pca_dim: 0, emeans_clusters: 256}
         query_args: *sq4u-queries
       sq4u-pca128:
         arg_groups:
